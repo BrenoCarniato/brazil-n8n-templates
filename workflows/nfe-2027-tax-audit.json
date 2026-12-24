@@ -1,0 +1,39 @@
+{
+  "name": "Auditoria NF-e XML & Chave de Acesso 2027 (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "auditar-nfe",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-nfe",
+      "name": "Receber XML ou Chave NF-e",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/brenocarniato~nfe-xml-auditor/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"xmlContents\": {{ JSON.stringify($json.body?.xmlContents || []) }},\n  \"xmlUrls\": {{ JSON.stringify($json.body?.xmlUrls || []) }},\n  \"accessKeys\": {{ JSON.stringify($json.body?.accessKeys || ['35261200000000000191550010000001231000001238']) }},\n  \"enrichIssuerCnpj\": true,\n  \"auditTaxReform2027\": true\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "apify-nfe",
+      "name": "Auditar NF-e (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Receber XML ou Chave NF-e": {
+      "main": [[{ "node": "Auditar NF-e (Apify)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "Enriquecimento de CNPJ em Lote + Reforma 2027 (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "enriquecer-cnpjs",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-cnpj",
+      "name": "Receber Lista de CNPJs (Webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/brenocarniato~cnpj-lote-radar/run-sync-get-dataset-items?token={{$env.APIFY_TOKEN}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"cnpjs\": {{ JSON.stringify($json.body?.cnpjs || ['00.000.000/0001-91']) }},\n  \"cnpjsText\": {{ JSON.stringify($json.body?.cnpjsText || '') }},\n  \"onlyActive\": false,\n  \"includePartners\": true\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "apify-cnpj",
+      "name": "Enriquecer CNPJs (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Receber Lista de CNPJs (Webhook)": {
+      "main": [[{ "node": "Enriquecer CNPJs (Apify)", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}
